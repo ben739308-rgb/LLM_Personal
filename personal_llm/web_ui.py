@@ -167,6 +167,23 @@ class PersonalLLMUI:
             return self._get_status_text()
         return "❌ Failed to load model. Check the console for details."
 
+    def _validate_message(self, message: str) -> Optional[str]:
+        """Validate inbound user messages for safety and stability."""
+        if message is None:
+            return "Message cannot be empty."
+
+        trimmed = message.strip()
+        if not trimmed:
+            return "Message cannot be empty."
+
+        if len(trimmed) > config.MAX_PROMPT_CHARS:
+            return (
+                f"Message too long ({len(trimmed)} chars). "
+                f"Maximum allowed is {config.MAX_PROMPT_CHARS} chars."
+            )
+
+        return None
+
     def _chat_respond(
         self,
         message: str,
@@ -177,6 +194,14 @@ class PersonalLLMUI:
         use_rag: bool,
     ):
         """Process a chat message and stream the response."""
+        validation_error = self._validate_message(message)
+        if validation_error:
+            chat_history.append({"role": "assistant", "content": f"❌ {validation_error}"})
+            yield chat_history, ""
+            return
+
+        message = message.strip()
+
         if not self.engine.is_loaded:
             chat_history.append({"role": "user", "content": message})
             chat_history.append({"role": "assistant", "content": "❌ No model loaded. Please select and load a model first."})
@@ -695,11 +720,17 @@ def launch_ui(share: bool = False):
     app = ui.build()
     print(f"\n🚀 Launching Personal LLM at http://{config.UI_HOST}:{config.UI_PORT}")
     print("   Press Ctrl+C to stop\n")
+    auth = None
+    if config.UI_AUTH_USER and config.UI_AUTH_PASS:
+        auth = (config.UI_AUTH_USER, config.UI_AUTH_PASS)
+        print("🔐 Web UI auth enabled via PERSONAL_LLM_AUTH_USER/PERSONAL_LLM_AUTH_PASS")
+
     app.launch(
         server_name=config.UI_HOST,
         server_port=config.UI_PORT,
         share=share,
         inbrowser=True,
+        auth=auth,
     )
 
 

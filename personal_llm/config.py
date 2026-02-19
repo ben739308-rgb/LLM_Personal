@@ -52,6 +52,14 @@ MAX_HISTORY_TURNS = 20
 # ─── Web UI ───────────────────────────────────────────────────
 UI_PORT = int(os.getenv("PERSONAL_LLM_PORT", "7865"))
 UI_HOST = "127.0.0.1"  # localhost only — fully private
+UI_AUTH_USER = os.getenv("PERSONAL_LLM_AUTH_USER", "")
+UI_AUTH_PASS = os.getenv("PERSONAL_LLM_AUTH_PASS", "")
+
+# ─── Security Limits ───────────────────────────────────────────
+# Prevent oversized prompts from exhausting local resources.
+MAX_PROMPT_CHARS = int(os.getenv("PERSONAL_LLM_MAX_PROMPT_CHARS", "8000"))
+# Maximum upload size for knowledge base documents (default 25 MB).
+MAX_UPLOAD_BYTES = int(os.getenv("PERSONAL_LLM_MAX_UPLOAD_BYTES", str(25 * 1024 * 1024)))
 
 # ─── RAG Settings ─────────────────────────────────────────────
 EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"

@@ -48,6 +48,22 @@ python launch_personal_llm.py
 ```
 *Click the local URL (e.g., `http://127.0.0.1:7865`) to open the Web UI in your browser.*
 
+### 🔒 Security Hardening (Recommended)
+Set these environment variables before launching to lock down the UI and resource usage:
+
+```powershell
+# Optional login for web UI
+$env:PERSONAL_LLM_AUTH_USER="admin"
+$env:PERSONAL_LLM_AUTH_PASS="change-me-now"
+
+# Limit oversized prompts/uploads (DoS protection)
+$env:PERSONAL_LLM_MAX_PROMPT_CHARS="8000"
+$env:PERSONAL_LLM_MAX_UPLOAD_BYTES="26214400"
+```
+
+> Keep `PERSONAL_LLM_AUTH_PASS` strong and unique. If omitted, auth is disabled (localhost-only still applies).
+
+
 ---
 
 ## 💡 How to Use
