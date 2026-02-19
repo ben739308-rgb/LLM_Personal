@@ -6,6 +6,7 @@ Uses ChromaDB + sentence-transformers. Everything stored locally.
 
 import os
 import logging
+import hashlib
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 
@@ -120,7 +121,8 @@ class KnowledgeBase:
             print("⚠️ No content to add.")
             return 0
 
-        ids = [f"{source}_{i}" for i in range(len(chunks))]
+        source_hash = hashlib.sha256(source.encode("utf-8", errors="ignore")).hexdigest()[:12]
+        ids = [f"{source_hash}_{i}" for i in range(len(chunks))]
         metadatas = [{"source": source, "chunk_index": i, **(metadata or {})} for i in range(len(chunks))]
 
         self._collection.upsert(
@@ -140,6 +142,12 @@ class KnowledgeBase:
         path = Path(file_path)
         if not path.exists():
             print(f"❌ File not found: {file_path}")
+            return 0
+
+        if path.stat().st_size > config.MAX_UPLOAD_BYTES:
+            print(
+                f"❌ File too large: {path.name} exceeds {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit"
+            )
             return 0
 
         ext = path.suffix.lower()
